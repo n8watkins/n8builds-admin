@@ -1,26 +1,30 @@
 # HANDOFF - n8builds-admin
 
-## Current state and open work (2026-10-27): start here
+## Current state and open work (2026-12-03): start here
 
 ### What this is
 
 The owner-only dashboard at https://admin.n8builds.dev (Next.js, GitHub sign-in).
-It runs on Cloudflare Workers (DEPLOY.md) at https://n8builds-admin.nathancwatkins23.workers.dev; admin.n8builds.dev still points at Vercel until the owner moves the domain and sets the Worker's secrets (OWNER-TODO.md).
+It runs on Cloudflare Workers (DEPLOY.md): `admin.n8builds.dev` is a Workers custom domain in `wrangler.jsonc`, and https://n8builds-admin.nathancwatkins23.workers.dev answers too.
+It left Vercel; the leftover Vercel files are still in the repo (see "Next").
 It isn't listed publicly.
 Setup details: `docs/SETUP.md`.
 
 ### State
 
-- Merged: release-kit 2 as a dev dependency (#1), the "Dino game" page with rounds, players, tries, scores, countries and high scores (#2), skipping Vercel builds for Dependabot and docs-only changes (#3).
-- 2026-11-03: moved to Cloudflare Workers with OpenNext: the daily snapshot is a Cron Trigger, the data cache is in R2, `APP_ENV` replaces `VERCEL_ENV`, and the Releases page reads Worker deploys from the Cloudflare API. Vercel still deploys `main` (`vercel.json`) until the owner deletes the project.
-- 2026-11-04: Upstash is gone. The counters, game and waitlist pages read n8builds-web's D1 databases read-only, and the daily snapshot is in the dashboard's own D1 database (docs/DATABASE.md). On Vercel those pages show "not connected".
+- 2026-11-03: moved to Cloudflare Workers with OpenNext: the daily snapshot is a Cron Trigger, the data cache is in R2, `APP_ENV` replaces `VERCEL_ENV`, and the Releases page reads Worker deploys from the Cloudflare API.
+- 2026-11-04: Upstash is gone. The counters, game and waitlist pages read n8builds-web's D1 databases read-only, and the daily snapshot is in the dashboard's own D1 database (docs/DATABASE.md).
+- admin.n8builds.dev moved to the Worker in #40.
+- The Newsletter page turns the n8builds newsletter on or off and shows Kit's side of it, over the `NEWSLETTER` service binding to n8builds-web's `NewsletterAdmin` entrypoint (#68). The switch has been on since 2026-12-03.
+- The Announcements, Mailroom, Cloudflare usage (Workers and Workers AI against the plan's included amounts) and Apps (`docs/APP-STATS.md`) pages exist, and the Overview is a grid of section tiles.
 - The Security page shows live Dependabot counts for the build repos.
 - `GITHUB_TOKEN` (used for the GitHub data) expires on 2027-10-27, and `GITHUB_ORG_TOKEN` (`n8builds-admin billing`: Appturnity, Administration read-only, for the Actions minutes card) on 2027-10-28; renew both before then.
-- CI (`.github/workflows/ci.yml`, 2026-10-28) runs lint, types, unit tests, both builds and the E2E specs on every PR and push to `main`, without secrets. "CI result" is the check to require if the repo ever gets rulesets (private repos need GitHub Pro).
+- CI (`.github/workflows/ci.yml`) runs lint, types, unit tests, both builds and the E2E specs on every PR and push to `main`, without secrets. "CI result" is the check to require if the repo ever gets rulesets (private repos need GitHub Pro).
 
 ### Next
 
-1. Done 2026-10-28: the Sentry panel has its token.
+1. Delete the Vercel leftovers named in DEPLOY.md, "How admin.n8builds.dev moved over" (`vercel.json`, `.vercelignore`, `scripts/vercel-ignore-build.sh`, the `VERCEL` and `VERCEL_ENV` fallbacks).
+2. Add the next apps to `APP_SOURCES` as they get an `AdminStats` entrypoint (`docs/APP-STATS.md`).
 
 ### Blocked on the owner
 

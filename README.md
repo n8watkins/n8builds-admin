@@ -7,7 +7,7 @@ An Overview with what needs attention as one row of chips and a small tile per s
 - Sign-in is hand-rolled GitHub OAuth (state and PKCE) that admits only the owner's GitHub user ID, with a signed, HttpOnly `__Host-` cookie that lasts 7 days, checked in the proxy, the layout and every route handler.
 - Never indexed, no analytics on the admin itself.
 - Runs on Cloudflare Workers through OpenNext, with the daily snapshot as a Cron Trigger: see [DEPLOY.md](DEPLOY.md).
-- Reads n8builds.dev's D1 databases (the waitlist and newsletter, the anonymous counters) read-only, and keeps its own snapshot in its own: see [docs/DATABASE.md](docs/DATABASE.md).
+- Reads n8builds.dev's D1 databases (the waitlist and the anonymous counters; the newsletter runs on Kit, so its on/off switch is read and set over the `NEWSLETTER` service binding instead) read-only, and keeps its own snapshot in its own: see [docs/DATABASE.md](docs/DATABASE.md).
 - Announcements email a project's confirmed waitlist people through n8builds-web's `Announcements` entrypoint (the `ANNOUNCE` service binding), which holds the addresses, templates and sending; the admin never sees an address.
 
 Setting up the accounts it reads from: the in-app Setup page, or [docs/SETUP.md](docs/SETUP.md).
