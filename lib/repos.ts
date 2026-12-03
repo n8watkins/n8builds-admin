@@ -30,7 +30,7 @@ export const TRACKED_REPOS: TrackedRepo[] = [
   { repo: 'n8watkins/dev-portfolio', label: 'Developer portfolio', branch: 'main', worker: 'dev-portfolio', site: 'https://portfolio.n8builds.dev' },
   { repo: 'n8watkins/portfolio-rank', label: 'Portfolio Rank', branch: 'main', vercelProject: 'portfolio-rank', site: 'https://portfoliorank.vercel.app' },
   { repo: 'n8watkins/open-ping', label: 'OpenPing', branch: 'main', worker: 'open-ping', site: 'https://openping.n8builds.dev' },
-  { repo: 'n8watkins/scribe', label: 'Scribe', branch: 'main', worker: 'scribe-web', site: 'https://n8builds.dev/builds/scribe' },
+  { repo: 'n8watkins/scribe', label: 'Scribe', branch: 'main', site: 'https://n8builds.dev/builds/scribe' },
   { repo: 'n8watkins/solara', label: 'Solara', branch: 'main', site: 'https://solara-uv.web.app' },
   { repo: 'n8watkins/voicedock', label: 'VoiceDock', branch: 'master', site: 'https://n8builds.dev/builds/voicedock' },
   { repo: 'n8watkins/tl-dw', label: 'TL;DW', branch: 'master', site: 'https://n8builds.dev/builds/tldw' },
