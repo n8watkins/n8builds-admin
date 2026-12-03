@@ -52,7 +52,7 @@ Its permissions, all on the owner's account only:
 - Account, D1, Edit: `npm run db:migrate` on `n8builds-admin`.
 - Account, Workers R2 Storage, Edit: OpenNext fills the `n8builds-admin-opennext-cache` bucket on deploy.
 
-Once admin.n8builds.dev is a Worker custom domain (PR #40), also add Zone, Workers Routes, Edit for the `n8builds.dev` zone, if a deploy reports it can't attach the domain.
+admin.n8builds.dev is a Worker custom domain (PR #40); if a deploy ever reports it can't attach the domain, also give the token Zone, Workers Routes, Edit for the `n8builds.dev` zone.
 
 ## Deploy by hand
 
@@ -79,13 +79,11 @@ The signed-in specs need the test sign-in, which a deployment never has, so they
 Run `npx wrangler deployments list` to see recent deployments, and `npx wrangler rollback` to return to the previous version (or `npx wrangler rollback <version-id>`).
 Fix forward afterwards by reverting the commit and deploying again, so the repository matches what is live.
 
-## Moving admin.n8builds.dev over
+## How admin.n8builds.dev moved over (historical)
 
-1. Set the Worker's secrets (docs/SETUP.md).
-2. The GitHub OAuth App takes several callback URLs: `https://admin.n8builds.dev/api/auth/callback` stays, and adding `https://n8builds-admin.nathancwatkins23.workers.dev/api/auth/callback` lets sign-in be tested on the Worker first.
-3. In Cloudflare DNS for n8builds.dev, delete the `admin` A record that points at Vercel (76.76.21.21), then merge the change that adds `admin.n8builds.dev` to `routes` in `wrangler.jsonc`; its deploy creates the new record.
-   The two steps leave admin.n8builds.dev unanswered for the minute in between.
-4. Then remove `vercel.json`, `.vercelignore` and `scripts/vercel-ignore-build.sh`, the `VERCEL` and `VERCEL_ENV` fallbacks, and delete the Vercel project.
+The dashboard moved from Vercel to the Worker in #40.
+The steps were: set the Worker's secrets (docs/SETUP.md); add the Worker's callback URL to the GitHub OAuth App (it takes several, `https://admin.n8builds.dev/api/auth/callback` stays); delete the `admin` A record that pointed at Vercel (76.76.21.21) in Cloudflare DNS, then merge the change that adds `admin.n8builds.dev` to `routes` in `wrangler.jsonc`, whose deploy creates the new record.
+The cleanup is still open: remove `vercel.json`, `.vercelignore` and `scripts/vercel-ignore-build.sh`, and the `VERCEL` and `VERCEL_ENV` fallbacks in the code.
 
 ## Taking it down
 

@@ -11,7 +11,7 @@ Keep both current with the code.
 
 | Database | Binding here | Owner | This dashboard |
 | --- | --- | --- | --- |
-| `n8builds-waitlist` | `WAITLIST_DB` | n8builds-web | reader: the Waitlist page (sign-ups, per-project confirmed counts) and the Newsletter page (subscriber counts, digests, skipped weeks) |
+| `n8builds-waitlist` | `WAITLIST_DB` | n8builds-web | reader: the Waitlist page (sign-ups, per-project confirmed counts); the Newsletter page does not read it directly, it asks n8builds-web over a service binding (see "The newsletter") |
 | `n8builds-analytics` | `ANALYTICS_DB` | n8builds-web | reader: referrals, contact messages, the dino game, the Overview |
 | `n8builds-admin` | `ADMIN_DB` | n8builds-admin (this repository, `migrations/admin/`) | owner: the daily snapshot of stars and Actions minutes |
 
@@ -28,7 +28,7 @@ Keep both current with the code.
 
 - `lib/db.ts` is the only file that touches the bindings; it hands out `WAITLIST_DB` and `ANALYTICS_DB` only wrapped in `readOnly`, which refuses anything but a single `SELECT` (or `WITH ... SELECT`).
 - `tests/unit/db-read-only.test.ts` fails if any other file reaches those bindings, if any reader issues a write, or if reading changes a single row.
-- The one write the dashboard needs, deleting an address on request, is n8builds-web's: the Waitlist page calls its `WaitlistAdmin.deleteSubscriber` over the `WAITLIST_ADMIN` service binding (RPC, never reachable from the internet).
+- The writes the dashboard needs are n8builds-web's, called over service bindings (RPC, never reachable from the internet): deleting an address on request (`WaitlistAdmin.deleteSubscriber` over `WAITLIST_ADMIN`), announcements (`Announcements` over `ANNOUNCE`), and the newsletter switch (`NewsletterAdmin.setSwitch` over `NEWSLETTER`).
 - Every page is behind the owner's GitHub sign-in.
 
 ## The newsletter
@@ -55,5 +55,5 @@ No visitor data.
 
 ## Where it runs
 
-The Cloudflare Worker has all three bindings.
-The Vercel deployment (admin.n8builds.dev until the cut-over) has none, so its counter, game, trend and waitlist pages show "not connected".
+The Cloudflare Worker has all three bindings, and it is the only deployment: the dashboard left Vercel (the Vercel project had none of them, so its counter, game, trend and waitlist pages showed "not connected").
+A local `next dev` or E2E server without the simulated databases shows "not connected" the same way.
