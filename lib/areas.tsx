@@ -133,7 +133,7 @@ export const AREAS: Record<AreaId, Area> = {
     accent: accent.teal,
     summary: 'Tagged versions of each build and what is live on Workers.',
     about: [
-      'A release is a tagged version of a build (the weekly release train cuts them for n8builds.dev).',
+      'A release is a tagged version of a build. Websites, n8builds.dev included, go live on every merge and have none.',
       'A deploy is a new version going live on the project\'s Cloudflare Worker (or, for a project still on Vercel, Vercel publishing a commit).',
       'A failed deploy means a change never went live.',
     ],
