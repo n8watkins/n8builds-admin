@@ -108,6 +108,13 @@ export function Composer({ choices, templates, allowance, blocked }: Props) {
   return (
     <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:gap-10">
       <div className="flex min-w-0 flex-col gap-7">
+        {/* n8builds-web announces to its own waitlist tables only (its lib/announce/service.ts); sign-ups moved to Kit on 2026-12-03. */}
+        <p role="note" className="flex items-start gap-2.5 rounded-xl bg-amber-300/[0.08] p-3.5 text-[14px] leading-relaxed text-amber-100 ring-1 ring-inset ring-amber-300/25">
+          <LuTriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0 text-amber-200" />
+          <span>
+            <span className="font-semibold">This reaches only people who joined before December 3, 2026.</span> Everyone who joined since is in Kit, isn&apos;t counted here and won&apos;t get it. To reach them, send a broadcast from Kit.
+          </span>
+        </p>
         {blocked && (
           <p role="status" className="flex items-start gap-2.5 rounded-xl bg-white/[0.03] p-4 text-[14px] leading-relaxed text-slate-300 ring-1 ring-inset ring-white/[0.06]">
             <LuInfo aria-hidden className="mt-0.5 size-4 shrink-0 text-slate-400" />
@@ -245,8 +252,9 @@ export function Composer({ choices, templates, allowance, blocked }: Props) {
               description={
                 <>
                   <span className="block">
-                    Everyone who confirmed the <span className="font-semibold text-slate-100">{choice?.name}</span> waitlist ({formatPeople(recipients)}) gets &ldquo;{shown?.subject}&rdquo; by email from n8builds.dev.
+                    Everyone who confirmed the <span className="font-semibold text-slate-100">{choice?.name}</span> waitlist before December 3, 2026 ({formatPeople(recipients)}) gets &ldquo;{shown?.subject}&rdquo; by email from n8builds.dev.
                   </span>
+                  <span className="mt-2 block font-medium text-amber-100">People who joined since then are in Kit and won&apos;t get it.</span>
                   <span className="mt-2 block font-medium text-amber-100">It can&apos;t be unsent. Cancel on History only stops the emails not sent yet.</span>
                   {notice && <span className="mt-2 block text-[14px] text-slate-400">{notice.message}</span>}
                 </>

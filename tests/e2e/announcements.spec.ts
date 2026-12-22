@@ -43,7 +43,7 @@ test('History: each state with its progress, who started it, why it paused, and 
   await expect(row('Pivot').getByText('Sending', { exact: true })).toBeVisible()
   await expect(row('Pivot')).toContainText('12 of 58 sent, 0 failed, 1 skipped')
   await expect(row('Pivot').getByRole('meter')).toHaveAttribute('aria-valuenow', '13')
-  await expect(row('Pivot').getByText(/^It's open, started [A-Z][a-z]{2} \d+, \d\d:\d\d UTC by n8watkins$/)).toBeVisible()
+  await expect(row('Pivot').getByText(/^It's open, started [A-Z][a-z]{2} \d+(, \d{4})?, \d\d:\d\d UTC by n8watkins$/)).toBeVisible()
   await expect(row('KeysReady').getByText(/^Paused until .+, 00:00 UTC$/)).toBeVisible()
   await expect(row('KeysReady')).toContainText("Paused: today's 40 announcement emails are used")
   await expect(row('Solara').getByText('Done, 2 failed')).toBeVisible()
@@ -62,11 +62,14 @@ test('Compose: the picker, the budget, the project\'s own copy, checks by the fi
   await page.goto('/announcements')
   await settle(page)
   await expect(page.getByRole('heading', { level: 2, name: 'New announcement' })).toBeVisible()
+  // Newer sign-ups are in Kit, which an announcement doesn't reach: said before anything is picked.
+  await expect(page.getByRole('note')).toContainText('This reaches only people who joined before December 3, 2026.')
 
   // The 30-day rule and nobody to send to.
   await expect(projectRadio(page, 'KeysReady')).toBeDisabled()
   await expect(projectRadio(page, 'Pivot')).toBeDisabled()
-  await expect(page.getByText(/^Announced [A-Z][a-z]{2} \d+; opens again [A-Z][a-z]{2} \d+$/).first()).toBeVisible()
+  // The year shows when it isn't this one (the 30 days cross New Year in December and January).
+  await expect(page.getByText(/^Announced [A-Z][a-z]{2} \d+(, \d{4})?; opens again [A-Z][a-z]{2} \d+(, \d{4})?$/).first()).toBeVisible()
   await expect(projectRadio(page, 'Asset Arsenal')).toBeDisabled()
   await expect(page.getByText('No one confirmed yet')).toBeVisible()
   // The biggest list that can be picked comes first, and is picked.
@@ -149,7 +152,8 @@ test('Send: the dialog says who gets it and that it can\'t be unsent, then it sh
   await sendButton(page).click()
   const dialog = page.getByRole('dialog', { name: `Send to ${count} people?` })
   await expect(dialog).toBeVisible()
-  await expect(dialog).toContainText(`Everyone who confirmed the ${name} waitlist (${count} people) gets “Early access to ${name} is open” by email from n8builds.dev.`)
+  await expect(dialog).toContainText(`Everyone who confirmed the ${name} waitlist before December 3, 2026 (${count} people) gets “Early access to ${name} is open” by email from n8builds.dev.`)
+  await expect(dialog).toContainText('People who joined since then are in Kit and won\'t get it.')
   await expect(dialog).toContainText('It can\'t be unsent.')
   // Backing out sends nothing.
   await dialog.getByRole('button', { name: 'Cancel' }).click()
