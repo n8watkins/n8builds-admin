@@ -3,7 +3,7 @@
 # the CLOUDFLARE_API_TOKEN secret exists.
 #
 # The token lives in the `production` environment (deployment branches: main
-# only) and is handed only to the two steps that need it, so dependency
+# only) and is handed only to the steps that need it, so dependency
 # install scripts and the build never see it. Never add it to ci.yml, which
 # runs on fork pull requests.
 name: Deploy
@@ -70,3 +70,13 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: npx opennextjs-cloudflare deploy
+
+      # Each build keeps its cache in its own folder of the R2 cache bucket, and
+      # only the live build's is read; this removes all but the newest two
+      # (scripts/prune-build-cache.mjs). A failure here never fails the deploy.
+      - name: Remove old builds' caches
+        if: steps.token.outputs.present == 'true'
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/prune-build-cache.mjs
