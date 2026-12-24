@@ -55,6 +55,10 @@ jobs:
   # browser tests need both production builds anyway (playwright.config.ts).
   # No secrets: the gate tests the normal build signed out, and the app tests
   # use the E2E build's test-only sign-in; GitHub pages show "not connected".
+  # A push to main runs only the quick steps (lint, types, unit tests,
+  # Cloudflare types), which catch two pull requests that pass alone and break
+  # together. The builds and browser tests already passed on the pull request,
+  # and Deploy builds the Worker again; "Run workflow" runs every step.
   test:
     name: Lint, types, unit, build, E2E
     needs: changes
@@ -83,9 +87,13 @@ jobs:
       # bundle made from it, checked for both sign-in bypasses, then a dry-run
       # deploy, so a change that breaks the Cloudflare build fails here.
       - run: npm run build:worker
+        if: github.event_name != 'push'
       - run: npm run check:deploy
+        if: github.event_name != 'push'
       - run: npm run build:e2e
+        if: github.event_name != 'push'
       - run: npx playwright test
+        if: github.event_name != 'push'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
